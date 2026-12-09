@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="sketch.js"></script>
+  <title>Interactivity Exploration</title> 
+
+  <style>
+    body {
+      font-family: 'Courier', Courier, monospace;
+      margin: 2em;
+      /*padding: 1em;*/
+      color: #DBBBF5;
+      background-color: #223127;
+    }
+
+    a {
+      color: #9C0D38;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      font-weight: bold;
+    }
+
+    h2 {
+      font-weight: regular;
+    }
+
+  </style>
+</head>
+
+<body>
+    <h1>Bloom</h1>
+    <p>
+        want to train the model for image classification, so I chooose to explore the relationship between everyday objects and natural forms. 
+        Using Teachable Machine and p5.js, I trained an image classification model to recognize three everyday objects: a pen, a water bottle, and a piece of paper. 
+        When an object is presented to the camera, the program generates a unique flower inspired by its physical characteristics. 
+        The pen generates a flower with elongated petals, reflecting its slender shape. 
+        The water bottle creates a flower with rounded, overlapping petals, referencing the transparency of plastic. 
+        The paper generates a geometric flower inspired by the angular shapes. 
+        I collected training images through my webcam, capturing objects from different angles and distances. I also trained a background category to distinguish between the presence and absence of an object.
+    </p>
+    <ul>
+    <li><a href="index.html" target="_blank">Link to sketch</a></li>
+    </ul>
+
+  <!-- Optional, share as needed-->
+   <h2>Resources</h2>
+   <ul>
+    <li><a href="https://teachablemachine.withgoogle.com/train/image" target="_blank">https://teachablemachine.withgoogle.com/train/image</a></li>
+    <li><a href="https://github.com/shfitz/code-for-dm-gy-6063/blob/main/Week12/01_imageClassify/index.html" target="_blank">https://p5js.org/reference/p5/async_await/</a></li>
+    <li><a href="https://docs.ml5js.org/#/reference/image-classifier-tm" target="_blank">https://docs.ml5js.org/#/reference/image-classifier-tm</a></li>
+    <li><a href="https://idmnyu.github.io/p5-fundamentals/ai/teachable-machine/" target="_blank">https://idmnyu.github.io/p5-fundamentals/ai/teachable-machine/</a></li>
+
+   </ul>
+    
+</body>
+</html>
