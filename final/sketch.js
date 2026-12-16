@@ -12,15 +12,37 @@ let plantTrend;
 //Set the viusalization completeness of plants
 let completeness = 1; 
 
+// Variables for hand tracking
+let model;
+let camera;
+let mResults = [];
 
-// Preload function to load the CSV file before the sketch starts.
+// Variables for hand gesture
+let isFist = false;
+let isOpenPalm = false;
+
+// The damage level of the garden
+let damage = 0;
+
+//Variables for information display 
+// Store the row index of the current plant
+let currentPlant = 0;
+// Store the plant that the mouse is hovering over
+let hoveredPlant = -1;
+
 function preload() {
+   // Preload function to load the CSV file before the sketch starts.
   plantData = loadTable("plants.csv", "csv", "header");
+
+  // Preload the handPose model
+  model = ml5.handPose({ maxHands: 1 });
 }
 
 // Function to read plant data from the CSV file and determine the completeness of the visualization based on conservation status.
 // I created a function for this because then I can easily call it again, not need to repeat in setup. 
 function readPlantData(row) {
+    // identify which plant is currently being created
+    currentPlant = row;
 
     //read the plant attributes from the CSV file and store them in variables
     plantName = plantData.getString(row, "name");
@@ -44,6 +66,15 @@ function readPlantData(row) {
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
+
+    //create and hide the camera
+    mCamera = createCapture(VIDEO, { flipped: true });
+    mCamera.size(320, 240);
+    mCamera.hide();
+
+    //start hand detection
+    model.detectStart(mCamera, doneDetecting);
+
     background(0);
 
     //check if the CSV data is loaded successfully
@@ -51,6 +82,7 @@ function setup() {
     console.log(plantData.getColumnCount() + " columns loaded.");
     // Log the name of the first plant in the CSV file to the console, row index starts at 0.
     console.log(plantData.getString(0,"name"));
+    console.log(plantData.columns);
 
     // I want the audiences to "go" into the garden like one of the very first artwork example we say in class
     // So I made the plants clustered together, dividing them into three groups of background, foreground, and middleground. 
@@ -158,6 +190,170 @@ function setup() {
     
 }
 
+// For the hand gesture, when the fist is closed, the garden will disperse, when the hand is opened, the garden restores
+// so I need to detect both the finger tip and the wrist
+//Store the hand detection results 
+function doneDetecting(results) {
+    mResults = results;
+}
+
+// detect whether the hand is closed or open
+function detectGesture() {
+
+    isFist = false;
+    isOpenPalm = false;
+
+    if(mResults.length > 0) {
+        let hand = mResults[0];
+
+        // Get the wrist and four fingertips
+        let wrist = hand.keypoints[0];
+        let index = hand.keypoints[8];
+        let middle = hand.keypoints[12];
+        let ring = hand.keypoints[16];
+        let pinky = hand.keypoints[20];
+
+        // Measure the distance from each fingertip to the wrist
+        let d1 = dist(index.x, index.y, wrist.x, wrist.y);
+        let d2 = dist(middle.x, middle.y, wrist.x, wrist.y);
+        let d3 = dist(ring.x, ring.y, wrist.x, wrist.y);
+        let d4 = dist(pinky.x, pinky.y, wrist.x, wrist.y);
+
+        // Calculate the average distance
+        let averageDistance = (d1 + d2 + d3 + d4) / 4;
+
+        // Measure the palm size as a reference
+        let palm = hand.keypoints[9];
+        let palmSize = dist( wrist.x, wrist.y, palm.x, palm.y);
+
+        //determine the hand gesture
+        if (averageDistance < palmSize * 1.3) {
+            isFist = true;
+        } else if (averageDistance > palmSize * 1.7) {
+            isOpenPalm = true;
+        }
+    }
+}
+
+// Function that controls how much the garden is damaged
+function updateDamage() {
+
+    // Destroy the garden when the hand is closed
+    if (isFist) {
+        damage += 0.025;
+    }
+    // Restore the garden when the hand is open
+    if (isOpenPalm) {
+        damage -= 0.012;
+    }
+
+    // Keep the damage level between 0 and 1
+    damage = constrain(damage, 0, 1);
+}
+
+function detectHoveredPlant() {
+    // reset the selected plant
+    hoveredPlant = -1;
+
+    let closestDistance = 20; // maximum distance for mouse interaction
+
+    // disable mouse interaction when the particles are dispersed
+    if (damage > 0.2) {
+        return;
+    }
+
+    // check the distance between mouse and the particles
+    for (let i = 0; i < particles.length; i++) {
+        let p = particles[i];
+        let d = dist(mouseX, mouseY, p.x, p.y);
+
+        // Find the closest particle to the mouse
+        if (d < closestDistance) {
+
+            closestDistance = d;
+            // Identify the species of this particle
+            hoveredPlant = p.plantIndex;
+        }
+    }
+}
+
+// Display information about the hovered over plant
+// Display information about the selected plant
+function displayPlantInfo() {
+
+    // Hide the information when no plant is hovered over
+    if (hoveredPlant === -1) {
+        return;
+    }
+
+    // Read the information from the CSV dataset
+    let name = plantData.getString(hoveredPlant, "name");
+    let status = plantData.getString(hoveredPlant, "status");
+    let trend = plantData.getString(hoveredPlant, "trend");
+    let population = plantData.getString(hoveredPlant, "population");
+    let plantColor = plantData.getString(hoveredPlant, "color");
+    let threats = plantData.getString(hoveredPlant, "threats");
+
+    // information box
+    let boxWidth = 320;
+    let boxHeight = 245;
+    let infoX = mouseX + 20;
+    let infoY = mouseY + 20;
+    infoX = constrain(infoX, 10, width - boxWidth - 10);
+    infoY = constrain(infoY, 10, height - boxHeight - 10);
+
+    push();
+
+    fill(0, 230);
+    stroke(100);
+    strokeWeight(0.5);
+    rect(infoX, infoY, boxWidth, boxHeight);
+
+    //text style
+    textAlign(LEFT, TOP);
+    textFont("Courier");
+    noStroke();
+
+    // Use the color of the plant for its scientific name
+    // to visually connect the information with the plant.
+    fill(plantColor);
+    textSize(17);
+    textStyle(NORMAL);
+    text(name, infoX + 15, infoY + 15, boxWidth - 30);
+    
+    // Draw a thin line to separate the information
+    stroke(80);
+    line(
+        infoX + 15, infoY + 65,
+        infoX + boxWidth - 15, infoY + 65
+    );
+
+    noStroke();
+
+    // show conservation information
+    fill(220);
+    textSize(13);
+    text("Status: " + status, infoX + 15, infoY + 80);
+    text("Trend: " + trend, infoX + 15, infoY + 100);
+    text("Population: " + population, infoX + 15, infoY + 120);
+
+    // show threats caused this to each species 
+    fill(150);
+    textSize(11);
+    text("Threats", infoX + 15, infoY + 150);
+
+    fill(220);
+    textSize(12);
+    textLeading(16);
+    text(threats, infoX + 15, infoY + 168, boxWidth - 30);
+
+    // show the source of the dataset
+    fill(100);
+    textSize(11);
+    text("Source: IUCN Red List", infoX, infoY + 380);
+
+    pop();
+}
 
 // Particle class that define the properties and behaviors of each particle in the visualization.
 class Particle {
@@ -171,22 +367,74 @@ class Particle {
 
         this.size = random(1, 2.5); // Size of the particle
         this.color = color(particleColor); // Color of the particle
+
+        // Store the RGB values once instead of
+        // calculating them in every frame because it kind of stucked when the particle moves
+        this.r = red(this.color);
+        this.g = green(this.color);
+        this.b = blue(this.color);
+
         this.alpha = random(100, 255); // Alpha value for transparency
         this.offset = random(1000); // Offset for particle movement
 
+        // Random direction for particle dispersal from hand gesture
+        this.scatterX = random(-650, 650);
+        this.scatterY = random(-450, 450);
+
+        // I tried only blowing to one direction but it doesn't look good
+        // so I give each particle a different floating direction
+        this.windAngle = random(0, TWO_PI);
+
+        // I want to give each particle a different movement speed so the movement looks natural
+        // also give each particle a different floating range
+        this.speed = random(0.04, 0.15);
+        this.windSpeed = random(0.01, 0.035);
+        this.floatRange = random(30, 120);
+
+        // I add a little bit of delay to make the feeling of wind dispersal
+        this.delay = random(0, 0.4);
+
+        // each particle knows which plant it belongs to 
+        this.plantIndex = currentPlant;
     }
 
     //update the particle position 
      update() {
-        this.x = this.homeX + sin(frameCount * 0.02 + this.offset) * 1.5; // Update X position with noise
-        this.y = this.homeY + cos(frameCount * 0.02 + this.offset) * 1.5; // Update Y position with noise
+
+        // I give each particle a different delay so that they do not start dispersing at the same time
+        let amount = constrain((damage - this.delay) / (1 - this.delay), 0, 1);
+
+        // wind movement from all directions
+        let targetX = this.homeX + this.scatterX * amount;
+        let targetY = this.homeY + this.scatterY * amount;
+
+        // I use sin() and cos() to simulate changing wind directions and irregular air currents.
+        let windX = sin(frameCount * this.windSpeed + this.windAngle);
+        let windY = cos(frameCount * this.windSpeed * 0.7 + this.windAngle);
+
+        // increase the floating movement as the garden becomes more damaged.
+        targetX += windX * this.floatRange * amount;
+        targetY += windY * this.floatRange * amount;
+
+        //subtle movement in the original garden
+        targetX += sin(frameCount * 0.02 + this.offset) * 1.5;
+        targetY += cos(frameCount * 0.02 + this.offset) * 1.5;
+
+        // to make the movement smooth I used lerp
+        this.x = lerp(this.x, targetX, this.speed);
+        this.y = lerp(this.y, targetY, this.speed);
     }
          
     //display the particle on the canvas
     display() {
         noStroke();
-        fill(red(this.color), green(this.color), blue(this.color), this.alpha); // Set fill color with alpha
-        circle(this.x, this.y, this.size); // Draw the particle
+        
+        // Use the stored RGB values to reduce calculations
+        fill(this.r,
+            this.g,
+            this.b, 
+            this.alpha * (1 - damage * 0.65)); // reduce particle opacity as the garden is destroyed
+        circle(this.x, this.y, this.size); //draw the particle
     }
     
 }
@@ -737,11 +985,27 @@ function createMesembryanthemumnamibense(x, y) {
     createDaisyFlower(x + 70, y + 10, 30, 2, 24);
 }
 
+
+
+//Draw the particles
 function draw() {
     background(0);
 
+    // detect hand gestures
+    detectGesture();
+
+    // update the damage level of the garden
+    updateDamage();
+
+    // show all the particles
     for( let i = 0; i < particles.length; i++) {
         particles[i].update();
         particles[i].display();
     }
+
+    // detect the hovered plant 
+    detectHoveredPlant();
+
+    // display text when the mouse is hovering over 
+    displayPlantInfo();
 }

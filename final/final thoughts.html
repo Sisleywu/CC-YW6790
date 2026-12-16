@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Final Thoughts</title> 
+
+  <style>
+    body {
+      font-family: 'Courier', Courier, monospace;
+      margin: 2em;
+      /*padding: 1em;*/
+      color: #DBBBF5;
+      background-color: #223127;
+    }
+
+    a {
+      color: #cbe6a4;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      font-weight: bold;
+    }
+
+    h2 {
+      font-weight: regular;
+    }
+
+  </style>
+</head>
+
+<body>
+    <h1>Progress</h1>
+    <p>
+        Over the past week, I developed my initial data visualization concept into an interactive digital garden consisting of eleven endangered or extinct plant species. 
+        While my previous project focused on representing numerical information through visual forms, this project explores how data visualization can become an interactive and emotional experience.
+        Last week I only made a demo for how does the gardon look like and how does it moves.
+        This week I collected plant conservation data from the IUCN Red List and organized the information into a CSV file. 
+        Instead of using a single function for all species, I developed different functions to represent the distinctive physical characteristics of each plant, including their petals, leaves, stems, branches, and overall structures. 
+        And then combine them together to form different shapes
+        I also experimented with particle density, color, scale, and composition to create a layered garden rather than a collection of isolated plants.
+    </p>
+
+    <p>
+        For the interaction, I incorporated the ml5.js HandPose model to allow audiences to influence the entire garden through hand gestures.
+        Closing the hand into a fist causes the plants to gradually disintegrate into particles, while opening the palm allows the particles to return to their original positions. 
+        I intentionally made destruction faster than restoration to reflect the imbalance between how easily humans can damage an ecosystem and how difficult it is to restore one.
+        I also developed a mouse-hover interaction that allows people to explore individual plants and access their conservation information. 
+        This creates two different levels of engagement, that people can learning about individual species and experiencing the vulnerability of the garden at the same time. 
+    </p>
+
+    <h1>Challenge and Difficulties</h1>
+    <p>
+        One of the biggest challenges was translating the physical characteristics of real plants into code. 
+        Each species has a different structure, and I wanted them to remain recognizable rather than simply appear as abstract particle arrangements. 
+        Working with code required me to break these forms down into mathematical relationships, repeated patterns, and smaller reusable functions.
+        I spent considerable time experimenting with the shapes of petals, branching structures, and leaf arrangements. 
+        I came up with solution of categorizing them into different basic shapes, then combine those functions together to form each unique plants. 
+    </p>
+
+    <p>
+        Another challenge was designing the particle movement. 
+        My initial interaction made the particles move toward random positions, but the movement felt mechanical. 
+        I experimented with different approaches, including explosion, wind dispersal, and combinations of both. 
+        Eventually, I chose a wind-like movement in which particles gradually detach from the plants and float in different directions. 
+        I felt that this better communicated the fragility and gradual disappearance of biodiversity.
+    </p>
+
+    <h1>Future Development</h1>
+    <p>
+        If I continue developing this project, I would like to transform it into a larger scale interactive installation that allows people to walk inside. 
+        Rather than experiencing the garden only through a computer screen, viewers could physically approach a projection and interact with the plants through their bodily movements. 
+        I also wanted to scan the physical models of different plants to create 3D particle models for them. 
+        Because I'm interested in exploring how physical presence can influence the emotional relationship between humans and a digital ecosystem.
+        Currently, the garden responds only fists and open hands. 
+        In the future, I think different plants could respond differently according to their specific threats, population trends, and ecological vulnerabilities. 
+        Species that are extinct in the wild or regionally extinct could have different limitations on their ability to recover, rather than sharing the same restoration process.
+    </p>
+
+    <p>
+        Through this project, I realized that data visualization does not necessarily have to focus on communicating information as efficiently as possible. 
+        It can also create an experience that encourages viewers to slow down, observe, and emotionally engage with the subject behind the data. 
+        I hope the garden encourages people learn about these plants and can think about the relationship with nature, also recognizing that human intervention can be both destructive and restorative. 
+    </p>
+    
+    <h1>LLM Acknowledgement</h1>
+    <p>
+        I used our LLM from previous weeks to help me with calculating the math like sin and cos.
+        Also the calculations for the curves and shapes. 
+        I designed the shapes and then ask how to make the curves with math. 
+    </p>
+
+    <ul>
+    <li><a href="previous.html" target="_blank">previous sketch</a></li>
+    <li><a href="index.html" target="_blank">Final</a></li>
+    </ul>
+
+  <!-- Optional, share as needed-->
+   <h2>References</h2>
+   <ul>
+    <li><a href="https://marshmallowlaserfeast.com/project/of-the-oak/" target="_blank">Of the Oak</a></li>
+    <li><a href="https://www.iucnredlist.org/search?query=plants" target="_blank">IUCN Red List - Plants</a></li>
+    <li><a href="https://www.usbg.gov/rare-and-endangered-plant-spotlights" target="_blank">Rare and Endangered Plant Spotlights</a></li>
+    <li><a href="https://p5js.org/reference/p5/bezierPoint/" target="_blank">https://p5js.org/reference/p5/bezierPoint/</a></li>
+    
+
+
+   </ul>
+    
+</body>
+</html>

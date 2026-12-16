@@ -1,12 +1,12 @@
-name,status,trend,population,color,shape 
-Campanula bohemica subsp.gelida,Endangered,Stable,66,#7956E8,bell 
-Allium jubatum,Regionally Extinct,Unknown,Unknown,#D88ABF,sphere 
-Brugmansia versicolor,Extinct in Wild,Unknown,Unknown,#E69B79,trumpet
-Pritchardia pacifica,Exintinc in Wild,Unknown,Unknown,#397638,fan
-Dracaena draco,Endangered,Decreasung,Unknown,#769C76,tree
-Campanula vidalii,Endangered,Stable,10000,#E9B6CE,bell
-Aster pyrenaeus,Endangered,Decreasing,5000,#B8A9E9,daisy
-Amsonia orientalis,Endangered,Decreasing,Unknown,#9CBDF4,star
-Narcissus nevadensis,Endangered,Unknown,23718,#F4D44E,trumpet
-Lithops francisci,Endangered,Decreasing,4500,#E7C84B,succulent
-Mesembryanthemum namibense,Endangered,Stable,Unknown,#E7E8D5,daisy
+name,status,trend,population,color,shape,threats
+Campanula bohemica subsp.gelida,Endangered,Stable,66,#7956E8,bell,"Recreational activities, mountaineering, skiing and eutrophication."
+Allium jubatum,Regionally Extinct,Unknown,Unknown,#D88ABF,sphere,"Unknown"
+Brugmansia versicolor,Extinct in Wild,Unknown,Unknown,#E69B79,trumpet,"Biological resource use and trade."
+Pritchardia pacifica,Exintinc in Wild,Unknown,Unknown,#397638,fan,"Harvesting for handicrafts and trade."
+Dracaena draco,Endangered,Decreasung,Unknown,#769C76,tree,"Landslides, wind damage, grazing and reduced seedling regeneration."
+Campanula vidalii,Endangered,Stable,10000,#E9B6CE,bell,"Habitat degradation, invasive species, urban development and pollution."
+Aster pyrenaeus,Endangered,Decreasing,5000,#B8A9E9,daisy,"Overgrazing, trampling, vegetation succession and reduced light availability."
+Amsonia orientalis,Endangered,Decreasing,Unknown,#9CBDF4,star,"Agricultural changes, habitat loss and drought."
+Narcissus nevadensis,Endangered,Unknown,23718,#F4D44E,trumpet,"Human disturbance, climate variations and changes in water regimes.Human disturbance, climate variations and changes in water regimes."
+Lithops francisci,Endangered,Decreasing,4500,#E7C84B,succulent,"Rising temperatures, reduced rainfall, drought and infrastructure development."
+Mesembryanthemum namibense,Endangered,Stable,Unknown,#E7E8D5,daisy,"Residential and commercial development, Energy production and mining."
