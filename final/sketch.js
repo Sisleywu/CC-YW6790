@@ -52,52 +52,110 @@ function setup() {
     // Log the name of the first plant in the CSV file to the console, row index starts at 0.
     console.log(plantData.getString(0,"name"));
 
-    //I didn't go in order of the rows in the CSV, because I want to place the plants in different positions to create a sense of depth
-    //So I put the plants that I want in the back first
+    // I want the audiences to "go" into the garden like one of the very first artwork example we say in class
+    // So I made the plants clustered together, dividing them into three groups of background, foreground, and middleground. 
+    // Variables for plant position and particle index
+    let x;
+    let y;
+    let start;
 
-    //read the data for the Dragon Tree and generate
+    //Adjust the gardon size according to window size
+    let gardenScale = width / 1500;
+    if (height / 850 < gardenScale) {
+        gardenScale = height / 850;
+    }
+
+    // I didn't go in order of the rows in the CSV, because I want to place the plants in different positions to create a sense of depth
+    // ----------Background plants --------------
+    // dragon tree
     readPlantData(4);
-    createDracaenadraco(width * 0.48, height * 0.48);
-
-    //read the data for Brugmansia versicolor, and generate
-    readPlantData(2);
-    createBrugmansiaversicolor(width * 0.18, height * 0.05);
+        x = width * 0.48;
+        y = height * 0.43;
+        start = particles.length;
+    createDracaenadraco(x, y);
+    resizePlant(start, x, y, 1.1 * gardenScale);
 
     //Pritchardia pacifica
     readPlantData(3);
-    createPritchardiapacifica(width * 0.88, height * 0.48);
+        x = width * 0.68;
+        y = height * 0.43
+        start = particles.length;
+    createPritchardiapacifica(x, y);
+    resizePlant(start, x, y, 0.75 * gardenScale);
 
-    //Lithops francisci
-    readPlantData(9);
-    createLithopsfrancisci(width * 0.09, height * 0.55);
+    //Brugmansia versicolor
+    readPlantData(2);
+        x = width * 0.34;
+        y = height * 0.,12;
+        start = particles.length;
+    createBrugmansiaversicolor(x, y);
+    resizePlant(start, x, y, 0.8 * gardenScale);
 
-    //Mesembryanthemum namibense
-    readPlantData(10);
-    createMesembryanthemumnamibense(width * 0.19, height * 0.6);
 
-    //Blue Star
-    readPlantData(7);
-    createAmsoniaorientalis(width * 0.24, height * 0.82);
+    // -----------Middleground Plants ------------
+    //Allium jubatum
+    readPlantData(1);
+        x = width * 0.43;
+        y = height * 0.63;
+        start = particles.length;
+    createAlliumjubatum(x, y);
+    resizePlant(start, x, y, 0.75 * gardenScale);
 
     //Narcissus nevadensis
     readPlantData(8);
-    createNarcissusnevadensis(width * 0.39, height * 0.72);
-
-    //Allium jubatum
-    readPlantData(1);
-    createAlliumjubatum(width * 0.55, height * 0.78);
-
-    //Campanula bohemica
-    readPlantData(0);
-    createCampanulabohemica(width * 0.69, height * 0.78);
+        x = width * 0.28;
+        y = height * 0.58;
+        start = particles.length;
+    createNarcissusnevadensis(x, y);
+    resizePlant(start, x, y, 0.85 * gardenScale);
 
     //Campanula vidalii
     readPlantData(5);
-    createCampanulavidalii(width * 0.92, height * 0.64);
+        x = width * 0.7;
+        y = height * 0.59;
+        start = particles.length;
+    createCampanulavidalii(x, y);
+    resizePlant(start, x, y, 1 * gardenScale);
+
+    //Campanula bohemica
+    readPlantData(0);
+        x = width * 0.55;
+        y = height * 0.62;
+        start = particles.length;
+    createCampanulabohemica(x, y);
+    resizePlant(start, x, y, 0.82 * gardenScale);
+
+
+    // -----------Foreground Plants ------------
+    //Blue Star
+    readPlantData(7);
+        x = width * 0.37;
+        y = height * 0.69;
+        start = particles.length;
+    createAmsoniaorientalis(x, y);
+    resizePlant(start, x, y, 1.1 * gardenScale); 
+
+    //Lithops francisci
+    readPlantData(9);
+        x = width * 0.46;
+        y = height * 0.85;
+    createLithopsfrancisci(x, y);
+    resizePlant(start, x, y, 0.95 * gardenScale); 
+
+    //Mesembryanthemum namibense
+    readPlantData(10);
+        x = width * 0.55;
+        y = height * 0.80;
+    createMesembryanthemumnamibense(x, y);
+    resizePlant(start, x, y, 1.35 * gardenScale); 
 
     //Aster pyrenaeus
     readPlantData(6)
-    createAsterpyrenaeus(width * 0.84, height * 0.88);
+        x = width * 0.64;
+        y = height * 0.72;
+    createAsterpyrenaeus(x, y);
+    resizePlant(start, x, y, 0.86 * gardenScale); 
+    
 }
 
 
@@ -131,6 +189,23 @@ class Particle {
         circle(this.x, this.y, this.size); // Draw the particle
     }
     
+}
+// I decided to make the plants clustered together, more like a small garden
+// changing it's size would make them feel more harmonious
+// Function to change the size of an individual plant
+function resizePlant(start, x, y, s) {
+
+    // Only resize the particles of the current plant
+    for (let i = start; i < particles.length; i++) {
+
+        // Change the particle positions relative to the plant center
+        particles[i].homeX = x + (particles[i].homeX - x) * s;
+        particles[i].homeY = y + (particles[i].homeY - y) * s;
+
+        // Update the current positions
+        particles[i].x = particles[i].homeX;
+        particles[i].y = particles[i].homeY;
+    }
 }
 
 //--------------------------Shape Functions--------------------------//
@@ -174,7 +249,9 @@ function createBranch(x1, y1, x2, y2){
 }
 
 // Function to create a leaf using particles
-function createLeaf(x, y, leafLength, leafWidth, angle) {
+// I add the leafColor because I used this function for leafs of different plant, but I want them to have different color
+// So I can change the color in functions that are based on this function, then plants will have different color
+function createLeaf(x, y, leafLength, leafWidth, angle, leafColor = "#83AE91") {
     for (let i = 0; i < 300; i++) {
         let t = random(0, 1);
 
@@ -189,7 +266,7 @@ function createLeaf(x, y, leafLength, leafWidth, angle) {
 
         //generate particles for the leaf based on the completeness value of conservation status
         if (random(1) < completeness) {
-            particles.push(new Particle(finalX, finalY, "#83AE91"));
+            particles.push(new Particle(finalX, finalY, leafColor));
         }
     }
 }
@@ -346,7 +423,7 @@ function createDragontreeLeaf(x, y, leafLength) {
             py += random(-1, 1);
 
             if (random(1) < completeness) {
-                particles.push(new Particle(px, py, plantColor));
+                particles.push(new Particle(px, py, "#455237"));
             }
         }
     }
@@ -358,7 +435,7 @@ function createFanLeaf(x, y, leafLength, angle){
 
     //arrange narrow leafs to form a fan shape
     for (let a = -1.3; a <= 1.3; a += 0.15 ){
-        createLeaf(x, y, leafLength, 7, angle + a);
+        createLeaf(x, y, leafLength, 7, angle + a, plantColor);
     }
 }
 
@@ -519,7 +596,7 @@ function createDracaenadraco(x, y) {
         let py = y + 230 - t * 270;
 
         if (random(1) < completeness){
-            particles.push(new Particle(px, py, "#95836D"));
+            particles.push(new Particle(px, py, "#514537"));
         }
     }
 
