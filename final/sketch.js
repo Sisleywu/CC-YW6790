@@ -30,6 +30,8 @@ let currentPlant = 0;
 // Store the plant that the mouse is hovering over
 let hoveredPlant = -1;
 
+let floatingParticles = [];
+
 function preload() {
    // Preload function to load the CSV file before the sketch starts.
   plantData = loadTable("plants.csv", "csv", "header");
@@ -66,6 +68,11 @@ function readPlantData(row) {
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
+
+    // Create small floating particles around the garden
+    for (let i = 0; i < 250; i++) {
+        floatingParticles.push(new FloatingParticle());
+    }
 
     //create and hide the camera
     mCamera = createCapture(VIDEO, { flipped: true });
@@ -244,7 +251,7 @@ function updateDamage() {
     }
     // Restore the garden when the hand is open
     if (isOpenPalm) {
-        damage -= 0.012;
+        damage -= 0.035;
     }
 
     // Keep the damage level between 0 and 1
@@ -387,15 +394,19 @@ class Particle {
 
         // I want to give each particle a different movement speed so the movement looks natural
         // also give each particle a different floating range
-        this.speed = random(0.04, 0.15);
+        this.speed = random(0.025, 0.08);
         this.windSpeed = random(0.01, 0.035);
-        this.floatRange = random(30, 120);
+        this.floatRange = random(80, 180);
 
         // I add a little bit of delay to make the feeling of wind dispersal
-        this.delay = random(0, 0.4);
+        this.delay = random(0, 0.65);
 
         // each particle knows which plant it belongs to 
         this.plantIndex = currentPlant;
+
+        // give each particle a different floating speed and moving range to create a subtle sense of life in the garden.
+        this.subtleSpeed = 0.03;
+        this.subtleRange = 18;
     }
 
     //update the particle position 
@@ -412,13 +423,24 @@ class Particle {
         let windX = sin(frameCount * this.windSpeed + this.windAngle);
         let windY = cos(frameCount * this.windSpeed * 0.7 + this.windAngle);
 
+        // create a shared airflow across nearby particles
+        let airflow = sin(frameCount * 0.025 + this.homeX * 0.006 + this.homeY * 0.004);
+
         // increase the floating movement as the garden becomes more damaged.
         targetX += windX * this.floatRange * amount;
         targetY += windY * this.floatRange * amount;
 
+        // allow nearby particles to follow a similar airflow
+        targetX += airflow * 150 * amount;
+        //particles being lifted by the wind
+        targetY -= 100 * amount;
+
         //subtle movement in the original garden
-        targetX += sin(frameCount * 0.02 + this.offset) * 1.5;
-        targetY += cos(frameCount * 0.02 + this.offset) * 1.5;
+        let move = sin(frameCount * this.subtleSpeed + this.plantIndex * 0.6);
+        //I use another sin to map out the changing strength of movement 
+        let windStrength = map(sin(frameCount * 0.008), -1, 1, 0.2, 1); 
+        let moveAmount = constrain(map(this.homeY, 0, height, 1, 0.2), 0, 1); 
+        targetX += move * this.subtleRange * moveAmount * windStrength * (1 - damage);
 
         // to make the movement smooth I used lerp
         this.x = lerp(this.x, targetX, this.speed);
@@ -438,6 +460,53 @@ class Particle {
     }
     
 }
+
+//This class is for some small floating particles to make the garden felt vibrant
+class FloatingParticle {
+    constructor() {
+    this.x = random(width * 0.1, width * 0.9);
+    this.y = random(height);
+    this.size = random(1.5, 3.5);
+    this.speed = random(0.6, 1.8);
+    this.phase = random(TWO_PI);
+    this.alpha = random(100, 220);
+
+    // color
+    this.color = random(["#fff099", "#aee673", "#f6acef", "#231b39"]);
+    }
+
+    update() {
+        // pollen slowly floating in the air
+        this.y -= this.speed;
+
+        // add gentle horizontal movement
+        this.x += sin(frameCount * 0.015 + this.phase) * 0.6;
+
+        // return the particle to the bottom of the garden
+        if (this.y < 0) {
+            this.y = height;
+            this.x = random(width * 0.2, width * 0.8);
+        }
+    }
+
+    display() {
+        let c = color(this.color);
+
+        // Make the particles gently fade in and out
+        let glow = map( sin(frameCount * 0.02 + this.phase), -1, 1, 0.6, 1);
+
+        noStroke();
+        fill(
+            red(c),
+            green(c),
+            blue(c),
+            this.alpha * glow * (1 - damage)
+        );
+
+        circle(this.x, this.y, this.size);
+    }
+}
+
 // I decided to make the plants clustered together, more like a small garden
 // changing it's size would make them feel more harmonious
 // Function to change the size of an individual plant
@@ -990,6 +1059,12 @@ function createMesembryanthemumnamibense(x, y) {
 //Draw the particles
 function draw() {
     background(0);
+
+    // floating particles in the background
+    for (let i = 0; i < floatingParticles.length; i++) {
+        floatingParticles[i].update();
+        floatingParticles[i].display();
+    }
 
     // detect hand gestures
     detectGesture();
