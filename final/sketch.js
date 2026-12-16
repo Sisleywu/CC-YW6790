@@ -415,25 +415,28 @@ class Particle {
         // I give each particle a different delay so that they do not start dispersing at the same time
         let amount = constrain((damage - this.delay) / (1 - this.delay), 0, 1);
 
-        // wind movement from all directions
-        let targetX = this.homeX + this.scatterX * amount;
-        let targetY = this.homeY + this.scatterY * amount;
+        // create a shared wind direction for nearby particles
+        let windDirection = sin(frameCount * 0.015 + this.homeY * 0.008 + this.homeX * 0.003) * PI;
 
-        // I use sin() and cos() to simulate changing wind directions and irregular air currents.
+        // create curved paths as particles are blown away
+        let angle = windDirection + amount * 1.5;
+
+        // control how far each particle travels
+        let distance = abs(this.scatterX) * amount;
+
+        // move particles along the changing wind direction
+        let targetX = this.homeX + cos(angle) * distance;
+        let targetY = this.homeY + sin(angle) * distance;
+
+        // smaller individual movements to the airflow
         let windX = sin(frameCount * this.windSpeed + this.windAngle);
-        let windY = cos(frameCount * this.windSpeed * 0.7 + this.windAngle);
+        let windY = cos(frameCount * this.windSpeed + this.windAngle);
 
-        // create a shared airflow across nearby particles
-        let airflow = sin(frameCount * 0.025 + this.homeX * 0.006 + this.homeY * 0.004);
+        targetX += windX * 40 * amount;
+        targetY += windY * 30 * amount;
 
-        // increase the floating movement as the garden becomes more damaged.
-        targetX += windX * this.floatRange * amount;
-        targetY += windY * this.floatRange * amount;
-
-        // allow nearby particles to follow a similar airflow
-        targetX += airflow * 150 * amount;
-        //particles being lifted by the wind
-        targetY -= 100 * amount;
+        // Aalow particles to gradually rise into the air
+        targetY -= 120 * amount;
 
         //subtle movement in the original garden
         let move = sin(frameCount * this.subtleSpeed + this.plantIndex * 0.6);
